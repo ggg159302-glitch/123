@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>منصة سروح | Surooh - متابعة القطيع الذكية</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'IBM Plex Sans Arabic', sans-serif; background-color: #0B261D; color: #F6F1E4; }
+        .glass { background: rgba(31, 92, 68, 0.4); backdrop-filter: blur(12px); border: 1px solid rgba(201, 162, 75, 0.2); }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased">
+
+    <!-- Top Status Bar -->
+    <header class="bg-[#0B261D] border-b border-[#1F5C44] sticky top-0 z-50 px-4 py-3 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-[#1F5C44] flex items-center justify-center border border-[#C9A24B]/30 shadow-md">
+                <span class="text-[#C9A24B] font-bold text-lg">س</span>
+            </div>
+            <div>
+                <h1 class="font-bold text-lg text-white">مزرعة الوادي</h1>
+                <p class="text-xs text-amber-200/70">آخر مزامنة قبل دقيقتين</p>
+            </div>
+        </div>
+        <div class="flex items-center gap-2">
+            <span class="px-3 py-1 rounded-full bg-amber-500/10 border border-[#C9A24B]/30 text-[#C9A24B] text-xs font-medium">
+                دور: مربي / مالك
+            </span>
+        </div>
+    </header>
+
+    <!-- Main Content Container (Tabs) -->
+    <main class="flex-grow max-w-4xl mx-auto w-full p-4 pb-24 space-y-6">
+
+        <!-- TAB 1: HOME (الرئيسية) -->
+        <div id="tab-home" class="space-y-6 tab-content">
+            <!-- Quick Cards -->
+            <div class="grid grid-cols-3 gap-3">
+                <div onclick="switchTab('herd')" class="glass p-4 rounded-2xl cursor-pointer hover:border-[#C9A24B] transition">
+                    <div class="text-xs text-amber-200/70">إجمالي القطيع</div>
+                    <div class="text-2xl font-black text-white mt-1">١٢٠</div>
+                    <div class="text-[10px] text-emerald-400 mt-1">● طبيعي ١١٧</div>
+                </div>
+                <div onclick="switchTab('devices')" class="glass p-4 rounded-2xl cursor-pointer hover:border-[#C9A24B] transition">
+                    <div class="text-xs text-amber-200/70">أجهزة متصلة</div>
+                    <div class="text-2xl font-black text-white mt-1">١١٤</div>
+                    <div class="text-[10px] text-amber-400 mt-1">● ٦ بطارية منخفضة</div>
+                </div>
+                <div onclick="switchTab('alerts')" class="glass p-4 rounded-2xl cursor-pointer hover:border-[#C9A24B] transition border-red-500/40 bg-red-950/20">
+                    <div class="text-xs text-red-300">التنبيهات</div>
+                    <div class="text-2xl font-black text-red-400 mt-1">٣</div>
+                    <div class="text-[10px] text-red-300 mt-1">⚠️ عاجل</div>
+                </div>
+            </div>
+
+            <!-- Mini Map Preview -->
+            <div class="glass p-5 rounded-3xl relative overflow-hidden">
+                <div class="flex justify-between items-center mb-3">
+                    <h3 class="font-bold text-white text-sm">الخريطة الحية للمرعى</h3>
+                    <button onclick="switchTab('map')" class="text-xs text-[#C9A24B] hover:underline">عرض الكل ›</button>
+                </div>
+                <div class="h-44 rounded-2xl bg-[#081d16] border border-[#1F5C44] relative flex items-center justify-center overflow-hidden">
+                    <div class="absolute inset-0 opacity-20 bg-[radial-gradient(#C9A24B_1px,transparent_1px)] [background-size:20px_20px]"></div>
+                    <!-- Geofence circle -->
+                    <div class="w-36 h-36 rounded-full border-2 border-dashed border-[#C9A24B] absolute flex items-center justify-center">
+                        <span class="text-[10px] text-[#C9A24B]/80 absolute top-1">المنطقة الآمنة</span>
+                    </div>
+                    <!-- Animal Marker Normal -->
+                    <div class="absolute top-12 right-16 w-3 h-3 rounded-full bg-emerald-500 shadow-lg animate-pulse" title="حيوان طبيعي"></div>
+                    <!-- Animal Marker Alert -->
+                    <div onclick="switchTab('alerts')" class="absolute bottom-10 left-12 w-4 h-4 rounded-full bg-[#B3402E] shadow-lg cursor-pointer animate-bounce" title="خارج النطاق: الحيوان 214"></div>
+                    <div class="absolute bottom-3 right-3 bg-black/60 px-3 py-1 rounded-xl text-[10px] text-amber-200">
+                        ⚡ الحيوان 214 اجتاز السياج الافتراضي
+                    </div>
+                </div>
+            </div>
+
+            <!-- Needs Attention -->
+            <div class="glass p-5 rounded-3xl space-y-3">
+                <h3 class="font-bold text-white text-sm flex items-center gap-2">
+                    <span class="w-2 h-2 rounded-full bg-[#B3402E]"></span>
+                    يحتاج انتباهك
+                </h3>
+                <div class="space-y-2">
+                    <div onclick="openAnimalDetail('214')" class="p-3 rounded-xl bg-red-950/40 border border-red-500/30 flex justify-between items-center cursor-pointer hover:bg-red-900/40 transition">
+                        <div>
+                            <div class="text-xs font-bold text-red-300">الحيوان 214 — خارج المنطقة الآمنة</div>
+                            <div class="text-[11px] text-slate-300">آخر رصد قبل 4 دقائق • الإحداثيات: 23.58, 58.40</div>
+                        </div>
+                        <span class="text-xs bg-red-500 text-white px-2.5 py-1 rounded-lg">عاجل</span>
+                    </div>
+                    <div onclick="openAnimalDetail('087')" class="p-3 rounded-xl bg-amber-950/30 border border-[#C9A24B]/30 flex justify-between items-center cursor-pointer hover:bg-amber-900/30 transition">
+                        <div>
+                            <div class="text-xs font-bold text-amber-300">الحيوان 087 — قراءة pH خارج الحد المضبط (6.1)</div>
+                            <div class="text-[11px] text-slate-300">بواسطة الطبيب البيطري د. سالم</div>
+                        </div>
+                        <span class="text-xs bg-amber-500/20 text-[#C9A24B] px-2.5 py-1 rounded-lg">مراجعة</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 2: HERD (القطيع) -->
+        <div id="tab-herd" class="space-y-4 hidden tab-content">
+            <div class="flex justify-between items-center">
+                <h2 class="text-xl font-bold text-white">إدارة القطيع (١٢٠ رأس)</h2>
+                <input type="text" placeholder="بحث برقم المعرّف..." class="px-4 py-2 rounded-xl bg-[#1F5C44]/40 border border-[#1F5C44] text-sm focus:outline-none focus:border-[#C9A24B]">
+            </div>
+            <div class="space-y-3" id="herd-list">
+                <!-- Herd item 1 -->
+                <div onclick="openAnimalDetail('214')" class="glass p-4 rounded-2xl flex items-center justify-between cursor-pointer hover:border-[#C9A24B] transition">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-xl bg-red-500/20 border border-red-500/40 flex items-center justify-center text-red-400 font-bold">214</div>
+                        <div>
+                            <div class="font-bold text-white text-sm">عنزة عارضي (أنثى)</div>
+                            <div class="text-xs text-red-400">⚠️ خارج السياج • الجهاز SRH-000231</div>
+                        </div>
+                    </div>
+                    <div class="text-left text-xs text-amber-200/70">
+                        <div>pH: 6.4</div>
+                        <div>🔋 74%</div>
+                    </div>
+                </div>
+                <!-- Herd item 2 -->
+                <div onclick="openAnimalDetail('087')" class="glass p-4 rounded-2xl flex items-center justify-between cursor-pointer hover:border-[#C9A24B] transition">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-xl bg-amber-500/20 border border-[#C9A24B]/40 flex items-center justify-center text-[#C9A24B] font-bold">087</div>
+                        <div>
+                            <div class="font-bold text-white text-sm">ضأن نجدي</div>
+                            <div class="text-xs text-amber-300">ملاحظة pH • الجهاز SRH-000109</div>
+                        </div>
+                    </div>
+                    <div class="text-left text-xs text-amber-200/70">
+                        <div>pH: 5.8 (منخفض)</div>
+                        <div>🔋 92%</div>
+                    </div>
+                </div>
+                <!-- Herd item 3 -->
+                <div onclick="openAnimalDetail('102')" class="glass p-4 rounded-2xl flex items-center justify-between cursor-pointer hover:border-[#C9A24B] transition">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-xl bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center text-emerald-400 font-bold">102</div>
+                        <div>
+                            <div class="font-bold text-white text-sm">ناقة مجاهيم</div>
+                            <div class="text-xs text-emerald-400">حالة طبيعية • الجهاز SRH-000412</div>
+                        </div>
+                    </div>
+                    <div class="text-left text-xs text-amber-200/70">
+                        <div>pH: 6.8</div>
+                        <div>🔋 88%</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 3: MAP (الخريطة) -->
+        <div id="tab-map" class="space-y-4 hidden tab-content">
+            <h2 class="text-xl font-bold text-white">خريطة المرعى الحيّة</h2>
+            <div class="glass p-6 rounded-3xl h-96 flex flex-col items-center justify-center relative overflow-hidden border border-[#1F5C44]">
+                <div class="absolute inset-0 opacity-15 bg-[radial-gradient(#C9A24B_1px,transparent_1px)] [background-size:24px_24px]"></div>
+                <div class="w-64 h-64 rounded-full border-2 border-dashed border-[#C9A24B] absolute flex items-center justify-center">
+                    <span class="text-xs text-[#C9A24B] absolute top-2 bg-[#0B261D] px-2">نطاق الرعي الآمن (السياج الافتراضي)</span>
+                </div>
+                <div class="absolute top-20 right-28 w-4 h-4 rounded-full bg-emerald-500 shadow-lg animate-ping"></div>
+                <div class="absolute bottom-24 left-24 w-4 h-4 rounded-full bg-[#B3402E] shadow-lg animate-bounce"></div>
+                <div class="z-10 bg-[#0B261D]/90 border border-[#C9A24B] p-4 rounded-2xl shadow-xl text-center max-w-xs">
+                    <div class="font-bold text-white text-sm">الحيوان 214</div>
+                    <div class="text-xs text-red-400 mt-1">تجاوز الحدود بمسافة 120 متر</div>
+                    <button onclick="openAnimalDetail('214')" class="mt-3 px-4 py-1.5 rounded-xl bg-[#1F5C44] text-[#C9A24B] text-xs font-bold hover:bg-[#1F5C44]/80">عرض التفاصيل</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 4: ALERTS (التنبيهات) -->
+        <div id="tab-alerts" class="space-y-4 hidden tab-content">
+            <h2 class="text-xl font-bold text-white">سجل التنبيهات والأحداث</h2>
+            <div class="space-y-3">
+                <div class="glass p-4 rounded-2xl border-l-4 border-l-[#B3402E] flex justify-between items-center">
+                    <div>
+                        <div class="text-xs text-red-400 font-bold">عاجل • قبل 4 دقائق</div>
+                        <div class="font-bold text-white text-sm mt-1">الحيوان 214 خرج من المنطقة الآمنة</div>
+                        <div class="text-xs text-slate-300 mt-0.5">تم رصد الخروج عبر إحداثيات GPS المباشرة.</div>
+                    </div>
+                    <button onclick="alert('تم تأكيد استلام التنبيه')" class="px-3 py-1.5 rounded-xl bg-[#1F5C44] text-xs text-[#C9A24B] font-bold">تأكيد الاستلام</button>
+                </div>
+                <div class="glass p-4 rounded-2xl border-l-4 border-l-[#C9A24B] flex justify-between items-center">
+                    <div>
+                        <div class="text-xs text-[#C9A24B] font-bold">تنبيه صحي • قبل ساعة</div>
+                        <div class="font-bold text-white text-sm mt-1">الحيوان 087: قراءة pH خارج الحد المضبط</div>
+                        <div class="text-xs text-slate-300 mt-0.5">الحد الأدنى المعتمد من البيطري: 6.2 (القراءة الحالية: 5.8)</div>
+                    </div>
+                    <button onclick="alert('تم تأكيد استلام التنبيه')" class="px-3 py-1.5 rounded-xl bg-[#1F5C44] text-xs text-[#C9A24B] font-bold">تأكيد الاستلام</button>
+                </div>
+                <div class="glass p-4 rounded-2xl border-l-4 border-l-amber-500 flex justify-between items-center">
+                    <div>
+                        <div class="text-xs text-amber-400 font-bold">صيانة الجهاز • قبل 3 ساعات</div>
+                        <div class="font-bold text-white text-sm mt-1">الجهاز SRH-00031: بطارية منخفضة (12%)</div>
+                        <div class="text-xs text-slate-300 mt-0.5">يلزم استبدال البطارية قريباً لضمان استمرار الإرسال.</div>
+                    </div>
+                    <button onclick="alert('تم تأكيد استلام التنبيه')" class="px-3 py-1.5 rounded-xl bg-[#1F5C44] text-xs text-[#C9A24B] font-bold">تأكيد الاستلام</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 5: MORE (المزيد) -->
+        <div id="tab-more" class="space-y-4 hidden tab-content">
+            <h2 class="text-xl font-bold text-white">إعدادات المنصة والأدوار</h2>
+            <div class="glass p-5 rounded-3xl space-y-4">
+                <div class="flex justify-between items-center pb-3 border-b border-[#1F5C44]">
+                    <div>
+                        <div class="font-bold text-sm text-white">إدارة الأجهزة (Pairing)</div>
+                        <div class="text-xs text-amber-200/70">ربط جهاز جديد عبر BLE ومسح QR</div>
+                    </div>
+                    <button onclick="alert('فتح مسح QR لربط الجهاز')" class="px-4 py-2 rounded-xl bg-[#1F5C44] text-[#C9A24B] text-xs font-bold">إضافة جهاز</button>
+                </div>
+                <div class="flex justify-between items-center pb-3 border-b border-[#1F5C44]">
+                    <div>
+                        <div class="font-bold text-sm text-white">صلاحيات الفريق (مربي / بيطري / مالك)</div>
+                        <div class="text-xs text-amber-200/70">ضبط حدود التنبيهات من الطبيب البيطري</div>
+                    </div>
+                    <button onclick="alert('عرض إعدادات الفريق والصلاحيات')" class="px-4 py-2 rounded-xl bg-[#1F5C44] text-[#C9A24B] text-xs font-bold">الإدارة</button>
+                </div>
+                <div class="flex justify-between items-center">
+                    <div>
+                        <div class="font-bold text-sm text-white">التقارير والتصدير (CSV / PDF)</div>
+                        <div class="text-xs text-amber-200/70">تصدير السجلات البيطرية والزمنية للباحثين</div>
+                    </div>
+                    <button onclick="alert('جاري تجهيز وتصدير التقرير...')" class="px-4 py-2 rounded-xl bg-[#1F5C44] text-[#C9A24B] text-xs font-bold">تصدير</button>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Animal Detail Modal -->
+    <div id="animal-modal" class="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="glass max-w-md w-full p-6 rounded-3xl relative space-y-4 bg-[#0B261D] border border-[#C9A24B]/40">
+            <button onclick="closeAnimalDetail()" class="absolute top-4 left-4 text-amber-200 font-bold">✕</button>
+            <div class="flex items-center gap-3">
+                <div id="modal-tag-badge" class="w-12 h-12 rounded-2xl bg-red-500/20 border border-red-500/40 flex items-center justify-center text-red-400 font-black text-lg">214</div>
+                <div>
+                    <h3 id="modal-title" class="font-bold text-lg text-white">عنزة عارضي (أنثى)</h3>
+                    <p id="modal-subtitle" class="text-xs text-red-400">الحالة: خارج المنطقة الآمنة</p>
+                </div>
+            </div>
+            <div class="space-y-3 pt-2 text-sm">
+                <div class="flex justify-between bg-[#1F5C44]/30 p-3 rounded-xl">
+                    <span class="text-amber-200/70">رقم الجهاز المرتبط:</span>
+                    <span class="font-bold text-white">SRH-000231</span>
+                </div>
+                <div class="flex justify-between bg-[#1F5C44]/30 p-3 rounded-xl">
+                    <span class="text-amber-200/70">قراءة الحموضة (pH):</span>
+                    <span class="font-bold text-emerald-400">6.4 (ضمن الحد)</span>
+                </div>
+                <div class="flex justify-between bg-[#1F5C44]/30 p-3 rounded-xl">
+                    <span class="text-amber-200/70">مؤشر غاز الميثان (CH4):</span>
+                    <span class="font-bold text-[#C9A24B]">18.2 ppm</span>
+                </div>
+                <div class="flex justify-between bg-[#1F5C44]/30 p-3 rounded-xl">
+                    <span class="text-amber-200/70">حالة البطارية:</span>
+                    <span class="font-bold text-white">74%</span>
+                </div>
+            </div>
+            <button onclick="closeAnimalDetail()" class="w-full py-3 rounded-xl bg-[#1F5C44] hover:bg-[#1F5C44]/80 text-[#C9A24B] font-bold transition">
+                إغلاق
+            </button>
+        </div>
+    </div>
+
+    <!-- Bottom Navigation Bar (5 Tabs) -->
+    <nav class="fixed bottom-0 left-0 right-0 bg-[#0B261D]/95 backdrop-blur-md border-t border-[#1F5C44] py-2 px-4 z-40">
+        <div class="max-w-md mx-auto grid grid-cols-5 text-center">
+            <button onclick="switchTab('home')" id="nav-home" class="nav-btn flex flex-col items-center py-1 text-[#C9A24B]">
+                <span class="text-lg">🏠</span>
+                <span class="text-[10px] font-bold mt-0.5">الرئيسية</span>
+            </button>
+            <button onclick="switchTab('herd')" id="nav-herd" class="nav-btn flex flex-col items-center py-1 text-amber-200/60 hover:text-white">
+                <span class="text-lg">🐐</span>
+                <span class="text-[10px] font-medium mt-0.5">القطيع</span>
+            </button>
+            <button onclick="switchTab('map')" id="nav-map" class="nav-btn flex flex-col items-center py-1 text-amber-200/60 hover:text-white">
+                <span class="text-lg">🗺️</span>
+                <span class="text-[10px] font-medium mt-0.5">الخريطة</span>
+            </button>
+            <button onclick="switchTab('alerts')" id="nav-alerts" class="nav-btn flex flex-col items-center py-1 text-amber-200/60 hover:text-white relative">
+                <span class="absolute top-1 right-5 w-2 h-2 rounded-full bg-[#B3402E]"></span>
+                <span class="text-lg">🔔</span>
+                <span class="text-[10px] font-medium mt-0.5">التنبيهات</span>
+            </button>
+            <button onclick="switchTab('more')" id="nav-more" class="nav-btn flex flex-col items-center py-1 text-amber-200/60 hover:text-white">
+                <span class="text-lg">⚙️</span>
+                <span class="text-[10px] font-medium mt-0.5">المزيد</span>
+            </button>
+        </div>
+    </nav>
+
+    <script>
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+            document.getElementById('tab-' + tabId).classList.remove('hidden');
+
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('text-[#C9A24B]');
+                btn.classList.add('text-amber-200/60');
+                const span = btn.querySelector('span:last-child');
+                span.classList.remove('font-bold');
+                span.classList.add('font-medium');
+            });
+
+            const activeBtn = document.getElementById('nav-' + tabId);
+            if(activeBtn) {
+                activeBtn.classList.remove('text-amber-200/60');
+                activeBtn.classList.add('text-[#C9A24B]');
+                const span = activeBtn.querySelector('span:last-child');
+                span.classList.remove('font-medium');
+                span.classList.add('font-bold');
+            }
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function openAnimalDetail(id) {
+            const modal = document.getElementById('animal-modal');
+            const title = document.getElementById('modal-title');
+            const sub = document.getElementById('modal-subtitle');
+            const badge = document.getElementById('modal-tag-badge');
+
+            badge.innerText = id;
+            if(id === '214') {
+                title.innerText = 'عنزة عارضي (أنثى)';
+                sub.innerText = 'الحالة: خارج المنطقة الآمنة';
+                sub.className = 'text-xs text-red-400';
+            } else if(id === '087') {
+                title.innerText = 'ضأن نجدي';
+                sub.innerText = 'الحالة: pH منخفض (تحتاج مراجعة بيطرية)';
+                sub.className = 'text-xs text-amber-300';
+            } else {
+                title.innerText = `حيوان معرّف #${id}`;
+                sub.innerText = 'الحالة: طبيعية وآمنة';
+                sub.className = 'text-xs text-emerald-400';
+            }
+            modal.classList.remove('hidden');
+        }
+
+        function closeAnimalDetail() {
+            document.getElementById('animal-modal').classList.add('hidden');
+        }
+    </script>
+</body>
+</html>
